@@ -39,7 +39,7 @@ DB_USER = "xirusmodz"
 DB_PASS = "XIRUS@123"
 DB_NAME = "xirusmodz_krishnam"
 
-GITHUB_TOKEN = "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"                 # only for private repositories
+GITHUB_TOKEN = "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"                 # only for private repositories
 MAX_REQUESTS_PER_MINUTE = 30    # unsigned /dow and /pass traffic, per IP
 AUTO_BLOCK_FAILS = 8              # failed requests in 10 min before an IP is auto-blocked
 AUTO_BLOCK_SECONDS = 1800         # auto-block length (Strict lock makes it permanent)
