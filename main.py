@@ -45,6 +45,7 @@ AUTO_BLOCK_FAILS = 8              # failed requests in 10 min before an IP is au
 AUTO_BLOCK_SECONDS = 1800         # auto-block length (Strict lock makes it permanent)
 TOKEN_TTL_SECONDS = 300
 RESET_ADMIN_PASSWORDS = False     # emergency: True + restart resets all admin passwords to the ones above, then set back to False
+RESET_IP_BLOCKS = False           # emergency: True + restart deletes every IP block/rule, then set back to False
 RESET_ADMIN_LOCKS = False         # emergency: True + restart clears all admin device locks, then set back to False
 # ===============================================================
 
@@ -467,6 +468,9 @@ def bootstrap():
             k, v = r["setting_key"], r["setting_value"]
             if k in runtime_settings: runtime_settings[k] = coerce(k, v)
         state["secret"] = APP_SHARED_SECRET
+        if RESET_IP_BLOCKS:
+            query("DELETE FROM xirus_ip_rules")
+            log.warning("RESET_IP_BLOCKS: all IP rules cleared - set it back to False.")
         for r in query("SELECT ip,rule_type,expires_at,reason FROM xirus_ip_rules", fetch=True):
             exp = r["expires_at"].replace(tzinfo=UTC).timestamp() if r["expires_at"] else None
             if not exp or exp > time.time():
@@ -791,8 +795,9 @@ def edge_guard():
         return block("ip denied", 403, "forbidden", silent=True)
     if p in API_PATHS:
         return None                                    # api_guard handles these (signature aware)
+    panel = p == "/" or p.startswith("/admin")
     if rule != "allow" and not admin_ok():
-        if rule == "auto":
+        if rule == "auto" and not panel:               # automatic blocks never lock you out of the panel
             return block("auto-blocked ip", 403, "forbidden", silent=True)
         if hit(web_state, ip, 60) > WEB_PER_MINUTE:
             note_failure()
@@ -1095,7 +1100,7 @@ def admin_login():
         return resp
     hit(login_state, ip, 600)
     event("failed_login", 401, why)                    # same generic answer for wrong password and wrong device
-    note_failure()
+    # brute force is already limited by login_state (429 after 8 tries); do not auto-block the whole IP here
     return jsonify(error="invalid_credentials"), 401
 
 @app.post("/admin/logout")
