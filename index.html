@@ -1,0 +1,963 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#eef3ff">
+<title>XIRUS MODZ — Red Blue Glass</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%232f6bff'/%3E%3Cpath d='M10 10l12 12M22 10L10 22' stroke='white' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#eef3ff;
+  --bg2:#e6edff;
+  --s1:rgba(255,255,255,0.52);
+  --s2:rgba(255,255,255,0.66);
+  --s3:rgba(235,242,255,0.8);
+  --line:rgba(110,140,215,0.28);
+  --line2:rgba(60,105,235,0.5);
+  --glass-edge:rgba(255,255,255,0.85);
+  --tx:#11204a;
+  --mut:#5a6a90;
+  --ac:#2f6bff;
+  --ac2:#1f55e0;
+  --ac3:#8fb4ff;
+  --red:#ff3b4e;
+  --red2:#e5283e;
+  --ok:#0f9d63;
+  --warn:#d9871a;
+  --bad:#e5283e;
+  --sh:0 16px 40px rgba(40,70,160,0.14), 0 4px 12px rgba(255,59,78,0.08);
+  --sh-btn:0 8px 20px rgba(47,107,255,0.18), inset 0 1px 2px rgba(255,255,255,0.95);
+  --r:28px;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{
+  margin:0;min-height:100dvh;color:var(--tx);
+  font:15px/1.48 var(--sans);
+  -webkit-tap-highlight-color:transparent;
+  background:
+    radial-gradient(circle at 8% 6%, rgba(70,130,255,0.40) 0%, transparent 40%),
+    radial-gradient(circle at 94% 92%, rgba(255,70,90,0.34) 0%, transparent 42%),
+    radial-gradient(circle at 92% 10%, rgba(120,170,255,0.28) 0%, transparent 38%),
+    radial-gradient(circle at 6% 94%, rgba(255,120,130,0.22) 0%, transparent 38%),
+    linear-gradient(155deg,#f8faff 0%,#eef3ff 55%,#f6f0ff 100%);
+  background-attachment:fixed;
+  overflow-x:hidden;
+}
+body::before,body::after{
+  content:"";position:fixed;z-index:-1;pointer-events:none;border-radius:50%;
+  filter:blur(34px);opacity:.55;animation:milkFloat 16s ease-in-out infinite alternate;
+}
+body::before{width:320px;height:320px;top:4%;right:-90px;background:radial-gradient(circle at 40% 40%,rgba(60,120,255,.75),rgba(60,120,255,0) 70%)}
+body::after{width:300px;height:300px;bottom:4%;left:-90px;background:radial-gradient(circle at 40% 40%,rgba(255,60,80,.6),rgba(255,60,80,0) 70%);animation-delay:-7s}
+@keyframes milkFloat{from{transform:translate3d(0,-12px,0) scale(1)}to{transform:translate3d(18px,22px,0) scale(1.08)}}
+
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3,p{margin:0}
+.mut{color:var(--mut)}
+.mono{font-family:var(--mono);font-size:12.5px}
+.grow{flex:1;min-width:0}
+:focus-visible{outline:2.5px solid var(--ac);outline-offset:3px}
+
+/* shell */
+.shell{display:grid;grid-template-columns:242px 1fr;min-height:100dvh}
+.side{
+  position:sticky;top:0;height:100dvh;padding:24px 16px;
+  border-right:1px solid var(--glass-edge);
+  display:flex;flex-direction:column;gap:22px;
+  background:linear-gradient(180deg,rgba(255,255,255,0.62),rgba(255,255,255,0.4));
+  backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);
+  box-shadow:8px 0 32px rgba(47,107,255,0.08);
+}
+.brand{display:flex;align-items:center;gap:11px;font-weight:850;font-size:18px;letter-spacing:.7px;padding:0 6px;color:var(--tx)}
+.brand i{
+  width:40px;height:40px;border-radius:50%;
+  background:linear-gradient(135deg,#3d7bff 0%,#6a5cff 50%,#ff3b4e 100%);
+  display:grid;place-items:center;
+  box-shadow:0 8px 20px rgba(47,107,255,0.35), inset 0 2px 2px rgba(255,255,255,0.7);
+}
+.brand svg{width:19px;height:19px;stroke:#fff;stroke-width:2.8;stroke-linecap:round;fill:none}
+.brand svg .spark{fill:#fff;stroke:none}
+.brand em,.brand-m em{font-style:normal;background:linear-gradient(90deg,var(--ac),var(--red));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* ===== wave buttons (shared by .btn .chip nav button) ===== */
+.btn,.chip,nav button{
+  position:relative;overflow:hidden;isolation:isolate;
+  --w1:rgba(47,107,255,.34);--w2:rgba(255,59,78,.28);--idle:86%;--rise:-6%;
+}
+.btn::before,.btn::after,.chip::before,.chip::after,nav button::before,nav button::after{
+  content:"";position:absolute;left:-60%;width:220%;aspect-ratio:1;top:var(--idle);
+  border-radius:45%;z-index:-1;pointer-events:none;
+  background:var(--w1);
+  transition:top .75s cubic-bezier(.22,1,.36,1);
+  animation:wave 8s linear infinite;animation-play-state:paused;
+}
+.btn::after,.chip::after,nav button::after{
+  background:var(--w2);border-radius:41%;top:calc(var(--idle) + 7%);
+  animation-duration:11s;animation-direction:reverse;
+}
+.btn:hover::before,.btn:focus-visible::before,.chip:hover::before,nav button:hover::before{top:var(--rise);animation-play-state:running}
+.btn:hover::after,.btn:focus-visible::after,.chip:hover::after,nav button:hover::after{top:calc(var(--rise) + 9%);animation-play-state:running}
+@keyframes wave{to{transform:rotate(360deg)}}
+.ripple{
+  position:absolute;border-radius:50%;pointer-events:none;z-index:-1;
+  background:rgba(255,255,255,.65);transform:scale(0);animation:rip .65s ease-out forwards;
+}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+
+nav{display:flex;flex-direction:column;gap:8px}
+nav button{
+  display:flex;align-items:center;gap:12px;
+  border:1px solid transparent;background:rgba(255,255,255,0.45);
+  padding:11px 16px;border-radius:999px;color:var(--mut);
+  cursor:pointer;text-align:left;font-weight:700;
+  transition:transform .25s cubic-bezier(.22,1,.36,1), color .22s, box-shadow .22s, border-color .22s, background .22s;
+}
+nav button svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+nav button:hover{color:var(--tx);border-color:var(--glass-edge);transform:translateX(3px);box-shadow:0 8px 18px rgba(47,107,255,0.14)}
+nav button[aria-current=page]{
+  background:linear-gradient(135deg,#3d7bff 0%,#5a62ff 55%,#ff4258 100%);
+  color:#fff;border-color:rgba(255,255,255,.6);
+  box-shadow:0 10px 24px rgba(47,107,255,0.32), inset 0 1px 2px rgba(255,255,255,0.6);
+  --w1:rgba(255,255,255,.28);--w2:rgba(255,255,255,.2);
+}
+.side .foot{margin-top:auto;padding:0 10px;font-size:12.5px}
+
+.main{min-width:0;padding:24px clamp(14px,3vw,36px) 48px;max-width:1180px;width:100%;animation:mainIn .45s cubic-bezier(.22,1,.36,1) both}
+@keyframes mainIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.bar{display:flex;align-items:center;gap:12px;margin-bottom:24px}
+.bar h1{font-size:25px;font-weight:850;letter-spacing:-.4px}
+.live{
+  display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--mut);
+  padding:8px 15px;border:1px solid var(--glass-edge);border-radius:999px;
+  background:rgba(255,255,255,0.6);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  box-shadow:0 6px 16px rgba(47,107,255,0.1);
+}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--mut);flex:none}
+.live.on .dot{background:var(--ok);box-shadow:0 0 0 0 rgba(15,157,99,0.45);animation:pulse 2s infinite}
+.live.off .dot{background:var(--bad)}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(15,157,99,0)}100%{box-shadow:0 0 0 0 rgba(15,157,99,0)}}
+
+/* glass cards */
+.card{
+  position:relative;overflow:hidden;
+  background:linear-gradient(145deg,rgba(255,255,255,0.66),rgba(255,255,255,0.38));
+  border:1.5px solid var(--glass-edge);
+  border-radius:var(--r);padding:22px;
+  box-shadow:var(--sh), inset 0 1px 0 rgba(255,255,255,1), inset 0 -1px 0 rgba(120,150,230,0.12);
+  backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);
+  transition:transform .28s cubic-bezier(.22,1,.36,1), border-color .25s, box-shadow .25s;
+}
+.card::before{
+  content:"";position:absolute;inset:0 0 auto 0;height:46%;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0));
+  border-radius:var(--r) var(--r) 60% 60%/var(--r) var(--r) 24px 24px;opacity:.7;
+}
+.card>*{position:relative}
+.card:hover{border-color:#fff;box-shadow:0 22px 48px rgba(47,107,255,0.2), 0 6px 16px rgba(255,59,78,0.1), inset 0 1px 0 #fff;transform:translateY(-2px)}
+.card h2{font-size:16.5px;font-weight:800;margin-bottom:4px;color:var(--tx)}
+.card .sub{font-size:13px;color:var(--mut);margin-bottom:15px}
+.stack{display:grid;gap:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+
+/* buttons */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  border:1.5px solid rgba(255,255,255,0.9);
+  background:linear-gradient(145deg,rgba(255,255,255,0.85),rgba(225,236,255,0.6));
+  color:var(--tx);border-radius:999px;padding:11px 22px;
+  font-weight:750;letter-spacing:.1px;cursor:pointer;white-space:nowrap;
+  box-shadow:var(--sh-btn), 0 0 0 1px rgba(80,120,230,0.18);
+  transition:transform .24s cubic-bezier(.22,1,.36,1), box-shadow .24s, border-color .24s, color .24s;
+}
+.btn:hover{transform:translateY(-2px) scale(1.02);box-shadow:0 14px 28px rgba(47,107,255,0.26), inset 0 1px 3px rgba(255,255,255,1), 0 0 0 1px rgba(60,105,235,0.4)}
+.btn:active{transform:scale(.94);box-shadow:0 3px 10px rgba(47,107,255,0.2)}
+.btn:disabled{opacity:.55;cursor:default;transform:none}
+.btn:disabled::before,.btn:disabled::after{display:none}
+
+.btn.primary{
+  background:linear-gradient(135deg,#5b95ff 0%,#2f6bff 55%,#1f4fd6 100%);
+  border-color:rgba(255,255,255,.7);color:#fff;
+  text-shadow:0 1px 2px rgba(10,30,110,0.35);
+  box-shadow:0 12px 28px rgba(47,107,255,0.4), inset 0 2px 3px rgba(255,255,255,0.55);
+  --w1:rgba(255,59,78,.85);--w2:rgba(255,120,130,.6);--idle:88%;--rise:-10%;
+}
+.btn.primary:hover{box-shadow:0 16px 34px rgba(255,59,78,0.38), 0 8px 18px rgba(47,107,255,0.35), inset 0 2px 3px rgba(255,255,255,0.65)}
+.btn.danger{
+  background:linear-gradient(135deg,#ff7a88 0%,#ff3b4e 55%,#d11f35 100%);
+  border-color:rgba(255,255,255,.7);color:#fff;
+  text-shadow:0 1px 2px rgba(120,10,30,0.35);
+  box-shadow:0 12px 26px rgba(255,59,78,0.36), inset 0 2px 3px rgba(255,255,255,0.5);
+  --w1:rgba(47,107,255,.85);--w2:rgba(110,160,255,.6);--idle:88%;--rise:-10%;
+}
+.btn.danger:hover{box-shadow:0 16px 34px rgba(47,107,255,0.34), 0 8px 18px rgba(255,59,78,0.34), inset 0 2px 3px rgba(255,255,255,0.6)}
+.btn.sm{padding:8px 16px;font-size:13px}
+.btn.block{width:100%;min-height:48px}
+.btn.circle{width:42px;height:42px;padding:0;border-radius:50%;flex:none}
+.btn.circle.sm{width:36px;height:36px}
+.btn.circle svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+
+/* fields */
+.field{
+  width:100%;padding:12px 18px;border-radius:999px;
+  border:1.5px solid rgba(255,255,255,0.9);
+  background:rgba(255,255,255,0.6);
+  box-shadow:inset 0 2px 6px rgba(47,107,255,0.08), 0 0 0 1px rgba(110,140,215,0.22);
+  color:var(--tx);outline:none;min-height:46px;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  transition:border-color .22s, box-shadow .22s, background .22s;
+}
+.field:focus{background:rgba(255,255,255,0.9);box-shadow:0 0 0 4px rgba(47,107,255,0.2), 0 0 0 1px var(--ac)}
+.field::placeholder{color:#8896b8}
+.lbl{display:block;font-size:13px;font-weight:650;color:var(--mut);margin:0 0 7px 6px}
+.form{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.form>.field{flex:1 1 180px;width:auto}
+.msg{font-size:13px;min-height:19px;margin-top:10px;color:var(--mut);font-weight:600}
+.msg.bad,.err{color:var(--bad)}
+.msg.ok{color:var(--ok)}
+.err{font-size:13px;min-height:19px;margin-top:10px;font-weight:600}
+
+.badge{
+  display:inline-flex;align-items:center;padding:4px 12px;border-radius:999px;
+  font-size:12px;font-weight:750;white-space:nowrap;
+  background:rgba(47,107,255,0.12);color:#2147b8;border:1px solid rgba(47,107,255,0.28);
+}
+.badge.ok{background:rgba(15,157,99,0.13);color:#0b7a4c;border-color:rgba(15,157,99,0.3)}
+.badge.bad{background:rgba(255,59,78,0.13);color:#c4172f;border-color:rgba(255,59,78,0.34)}
+.badge.warn{background:rgba(217,135,26,0.14);color:#9a5c06;border-color:rgba(217,135,26,0.34)}
+.badge.ac{background:rgba(47,107,255,0.14);color:#1f4fd6;border-color:rgba(47,107,255,0.34)}
+
+/* hero + stats */
+.hero{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.hero::after{
+  content:"";position:absolute;left:0;top:14px;bottom:14px;width:5px;
+  background:linear-gradient(180deg,var(--ac),var(--red));border-radius:999px;
+}
+.hero.warn::after{background:linear-gradient(180deg,#ffc266,#d9871a)}
+.hero.bad::after{background:linear-gradient(180deg,#ff7a88,#d11f35)}
+.hero h2{font-size:22px;margin:0}
+.hero .repo{font-size:13.5px;color:var(--mut);margin-top:2px;overflow-wrap:anywhere}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.stat{padding:18px 20px;min-height:112px}
+.stat b{
+  display:block;font-size:32px;font-weight:850;letter-spacing:-.6px;margin-top:6px;
+  background:linear-gradient(90deg,var(--ac),var(--red));-webkit-background-clip:text;background-clip:text;color:transparent;
+  font-variant-numeric:tabular-nums;
+}
+.stat span{font-size:13px;font-weight:650;color:var(--mut)}
+
+/* dropzone */
+.dropzone{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  padding:24px 18px;border:2px dashed rgba(47,107,255,0.45);border-radius:26px;
+  background:linear-gradient(145deg,rgba(255,255,255,0.7),rgba(225,236,255,0.45));
+  text-align:center;cursor:pointer;
+  transition:border-color .22s, background .22s, transform .22s, box-shadow .22s;
+}
+.dropzone:hover,.dropzone.drag{
+  border-color:var(--red);background:linear-gradient(145deg,rgba(255,255,255,0.9),rgba(255,230,234,0.6));
+  transform:translateY(-2px);box-shadow:0 14px 28px rgba(47,107,255,0.16);
+}
+.drop-icon{
+  width:58px;height:58px;border-radius:50%;
+  background:linear-gradient(135deg,#4a86ff,#7a5cff 55%,#ff3b4e);color:#fff;
+  display:grid;place-items:center;
+  box-shadow:0 10px 22px rgba(47,107,255,0.34), inset 0 2px 3px rgba(255,255,255,0.7);
+}
+.drop-icon svg{width:26px;height:26px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.dropzone strong{font-size:15px;color:var(--tx)}
+.dropzone small{font-size:12.5px;color:var(--mut)}
+.file-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.pending-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pill-file{
+  display:inline-flex;align-items:center;gap:8px;padding:6px 10px 6px 14px;border-radius:999px;
+  background:rgba(255,255,255,0.75);border:1.5px solid rgba(255,255,255,0.95);
+  font-size:12.5px;font-weight:700;color:var(--tx);
+  box-shadow:0 4px 12px rgba(47,107,255,0.12), 0 0 0 1px rgba(110,140,215,0.22);
+}
+.pill-file button{
+  width:22px;height:22px;border-radius:50%;border:0;
+  background:rgba(255,59,78,0.14);color:#c4172f;font-weight:800;cursor:pointer;
+  display:grid;place-items:center;line-height:1;
+}
+.file-row-acts{display:flex;gap:8px;align-items:center;flex:none}
+
+/* lists */
+.list{list-style:none;margin:0;padding:0}
+.li{display:flex;align-items:center;gap:12px;padding:12px 4px;border-top:1px solid rgba(110,140,215,0.2)}
+.li:first-child{border-top:0}
+.li .t{font-weight:700;overflow-wrap:anywhere;color:var(--tx)}
+.li .s{color:var(--mut);display:flex;gap:4px 12px;flex-wrap:wrap;font-size:12.5px;overflow-wrap:anywhere}
+.li time{color:var(--mut);font-size:12.5px;white-space:nowrap}
+.empty{color:var(--mut);padding:20px 0;text-align:center;font-size:13.5px}
+.scroll{max-height:520px;overflow:auto;margin:0 -4px;padding:0 4px;overscroll-behavior:contain}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{
+  border:1.5px solid rgba(255,255,255,0.9);
+  background:rgba(255,255,255,0.6);color:var(--mut);
+  padding:8px 16px;border-radius:999px;cursor:pointer;font-weight:700;font-size:13px;
+  box-shadow:0 0 0 1px rgba(110,140,215,0.22);
+  transition:transform .22s cubic-bezier(.22,1,.36,1), color .22s, box-shadow .22s;
+}
+.chip:hover{color:var(--tx);transform:translateY(-1px)}
+.chip[aria-pressed=true]{
+  background:linear-gradient(135deg,#4a86ff,#6a5cff 55%,#ff3b4e);
+  color:#fff;border-color:rgba(255,255,255,.7);
+  box-shadow:0 8px 18px rgba(47,107,255,0.32);
+  --w1:rgba(255,255,255,.3);--w2:rgba(255,255,255,.2);
+}
+
+/* options / switches */
+.opt{display:flex;align-items:center;gap:14px;padding:13px 0;border-top:1px solid rgba(110,140,215,0.2)}
+.opt:first-of-type{border-top:0}
+.opt b{display:block;font-weight:750}.opt small{color:var(--mut);font-size:12.5px}
+.sw{position:relative;flex:none;width:50px;height:29px}
+.sw input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;z-index:1}
+.sw i{position:absolute;inset:0;border-radius:999px;background:rgba(110,140,215,0.3);transition:background .25s;box-shadow:inset 0 2px 5px rgba(30,60,150,0.22)}
+.sw i::after{content:"";position:absolute;top:3px;left:3px;width:23px;height:23px;border-radius:50%;background:#fff;transition:transform .25s cubic-bezier(.22,1,.36,1);box-shadow:0 2px 6px rgba(20,40,120,0.3)}
+.sw input:checked+i{background:linear-gradient(135deg,#4a86ff,#2f6bff 60%,#6a5cff)}
+.sw input:checked+i::after{transform:translateX(21px)}
+.sw input:focus-visible+i{outline:2px solid var(--ac);outline-offset:2px}
+.num{width:92px;text-align:center}
+
+/* login */
+.login{min-height:100dvh;display:grid;place-items:center;padding:20px}
+.lcard{width:100%;max-width:400px;padding:34px 30px;border-radius:34px}
+.lcard .brand{padding:0;margin-bottom:20px}
+.lcard h1{font-size:25px;font-weight:850;margin-bottom:5px}
+.lcard p{margin-bottom:20px}
+
+.boot{
+  position:fixed;inset:0;display:grid;place-items:center;z-index:50;
+  background:
+    radial-gradient(circle at 20% 20%,rgba(70,130,255,.4),transparent 45%),
+    radial-gradient(circle at 80% 80%,rgba(255,70,90,.32),transparent 45%),
+    #f3f6ff;
+}
+.boot::after{
+  content:"XIRUS MODZ";position:absolute;top:calc(50% + 42px);
+  font-size:12px;font-weight:850;letter-spacing:4px;color:var(--ac2);
+  animation:softPulse 1.6s ease-in-out infinite;
+}
+.spin{
+  width:48px;height:48px;border-radius:50%;margin-top:-22px;
+  border:3.5px solid rgba(47,107,255,.22);border-top-color:var(--ac);border-right-color:var(--red);
+  box-shadow:0 0 24px rgba(47,107,255,0.25);
+  animation:sp .75s cubic-bezier(.6,.1,.4,.9) infinite;
+}
+@keyframes sp{to{transform:rotate(360deg)}}
+@keyframes softPulse{50%{opacity:.5;letter-spacing:5px}}
+
+/* toast + dialog */
+#toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(94px + env(safe-area-inset-bottom));z-index:60;display:grid;gap:8px;width:min(92vw,380px)}
+.toast{
+  background:rgba(255,255,255,0.72);
+  border:1.5px solid var(--glass-edge);border-left:5px solid var(--ac);
+  color:var(--tx);font-weight:650;border-radius:999px;padding:12px 18px;
+  box-shadow:0 14px 32px rgba(47,107,255,0.22);
+  backdrop-filter:blur(20px) saturate(170%);-webkit-backdrop-filter:blur(20px) saturate(170%);
+  animation:toastIn .3s cubic-bezier(.22,1,.36,1);
+}
+.toast.bad{border-left-color:var(--red)}
+@keyframes toastIn{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+dialog{
+  border:1.5px solid var(--glass-edge);border-radius:30px;
+  background:linear-gradient(145deg,rgba(255,255,255,0.82),rgba(235,242,255,0.7));
+  backdrop-filter:blur(28px) saturate(170%);-webkit-backdrop-filter:blur(28px) saturate(170%);
+  color:var(--tx);padding:26px;max-width:min(92vw,410px);
+  box-shadow:0 26px 64px rgba(30,60,170,0.3), 0 6px 18px rgba(255,59,78,0.12);
+}
+dialog::backdrop{backdrop-filter:blur(8px);background:rgba(20,35,90,0.32)}
+dialog h3{font-size:18px;font-weight:800;margin-bottom:8px}
+dialog p{color:var(--mut);margin-bottom:20px;overflow-wrap:anywhere}
+dialog .acts{display:flex;gap:10px;justify-content:flex-end}
+
+.secret{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.secret code{
+  flex:1 1 200px;background:rgba(255,255,255,0.7);border:1.5px solid var(--glass-edge);
+  box-shadow:0 0 0 1px rgba(110,140,215,0.22);
+  border-radius:999px;padding:11px 16px;font-family:var(--mono);
+  font-size:12.5px;color:var(--ac2);overflow-wrap:anywhere;
+}
+
+/* responsive */
+.brand-m{display:none;align-items:center;gap:8px;font-weight:850}
+@media(max-width:860px){
+  .shell{grid-template-columns:1fr}
+  .side{
+    position:fixed;inset:auto 10px calc(10px + env(safe-area-inset-bottom)) 10px;
+    top:auto;height:auto;flex-direction:row;padding:7px 8px;
+    border:1.5px solid var(--glass-edge);border-radius:999px;
+    background:rgba(255,255,255,0.62);
+    backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);
+    box-shadow:0 16px 38px rgba(30,60,170,0.26);z-index:30;gap:0;
+  }
+  .side .brand,.side .foot{display:none}
+  nav{flex-direction:row;width:100%;justify-content:space-around;gap:4px}
+  nav button{flex-direction:column;gap:2px;font-size:11px;padding:8px 6px;flex:1;align-items:center;text-align:center;border-radius:999px;background:transparent}
+  nav button:hover{transform:none}
+  .main{padding:16px 14px 110px}
+  .stats{grid-template-columns:1fr 1fr;gap:10px}
+  .two{grid-template-columns:1fr}
+  .brand-m{display:flex;font-size:16px}
+  .bar h1{display:none}
+  .card{padding:18px;border-radius:24px}
+  .stat{padding:15px;border-radius:22px}
+  .stat b{font-size:26px}
+}
+@media(max-width:380px){
+  nav button{font-size:10px;padding:7px 3px}
+  nav button svg{width:17px;height:17px}
+  .stat b{font-size:23px}
+}
+@media(prefers-reduced-motion:reduce){
+  body::before,body::after,.main,.toast,.boot::after,.btn::before,.btn::after,.chip::before,.chip::after,nav button::before,nav button::after{animation:none!important}
+  *{scroll-behavior:auto!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<div class="boot" id="boot"><div class="spin"></div></div>
+
+<main class="login" id="login" hidden>
+  <form class="card lcard" id="loginForm">
+    <div class="brand"><i><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/><path d="M8 3l1.3 2.2L12 6l-2.7.8L8 9l-1.2-2.2L4 6l2.8-.8L8 3z" class="spark"/></svg></i><span>XIRUS <em>MODZ</em></span></div>
+    <h1>Admin sign in</h1>
+    <p class="mut">Manage the secure API, database files and access rules.</p>
+    <label class="lbl" for="pw">Password</label>
+    <input id="pw" class="field" type="password" autocomplete="current-password" placeholder="Enter admin password" required>
+    <button class="btn primary block" id="loginBtn" style="margin-top:16px">Sign in</button>
+    <p class="err" id="loginMsg" role="alert"></p>
+  </form>
+</main>
+
+<div class="shell" id="app" hidden>
+  <aside class="side">
+    <div class="brand"><i><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/><path d="M8 3l1.3 2.2L12 6l-2.7.8L8 9l-1.2-2.2L4 6l2.8-.8L8 3z" class="spark"/></svg></i><span>XIRUS <em>MODZ</em></span></div>
+    <nav id="nav">
+      <button data-tab="overview"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Overview</button>
+      <button data-tab="controls"><svg viewBox="0 0 24 24"><path d="M4 7h8M18 7h2M4 17h2M12 17h8"/><circle cx="15" cy="7" r="2.4"/><circle cx="9" cy="17" r="2.4"/></svg>Files &amp; API</button>
+      <button data-tab="traffic"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Traffic</button>
+      <button data-tab="ips"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>IPs</button>
+      <button data-tab="blocked"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>Blocked</button>
+      <button data-tab="access"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>Access</button>
+    </nav>
+    <div class="foot mut">Database File &amp; API Panel</div>
+  </aside>
+
+  <div class="main">
+    <header class="bar">
+      <div class="brand-m"><i style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#3d7bff,#6a5cff 50%,#ff3b4e);display:grid;place-items:center;box-shadow:0 5px 14px rgba(47,107,255,0.35)"><svg viewBox="0 0 24 24" width="16" height="16" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"><path d="M5 5l14 14M19 5L5 19"/></svg></i><span>XIRUS <em>MODZ</em></span></div>
+      <h1 id="title">Overview</h1>
+      <span class="grow"></span>
+      <span class="live" id="live"><span class="dot"></span><span id="liveTxt">Connecting</span></span>
+      <button class="btn sm" id="logout">Sign out</button>
+    </header>
+
+    <!-- OVERVIEW -->
+    <section id="tab-overview" class="stack" hidden>
+      <div class="card hero" id="hero">
+        <div class="grow"><h2 id="heroT">Checking…</h2><div class="repo" id="heroFiles">No files uploaded yet</div></div>
+        <span class="badge ac" id="heroTest" hidden>Testing mode</span>
+        <span class="badge" id="heroVer"></span>
+      </div>
+      <div class="stats">
+        <div class="card stat"><span>API requests</span><b id="st-requests">0</b></div>
+        <div class="card stat"><span>Successful</span><b id="st-success">0</b></div>
+        <div class="card stat"><span>Failed</span><b id="st-failed">0</b></div>
+        <div class="card stat"><span>Downloads</span><b id="st-downloads">0</b></div>
+      </div>
+      <div class="two">
+        <div class="card"><h2>Server status</h2><div class="sub">Live process and resource usage.</div><ul class="list" id="serverInfo"></ul></div>
+        <div class="card"><h2>Database status</h2><div class="sub">Live MySQL connectivity check.</div><ul class="list" id="databaseInfo"></ul></div>
+      </div>
+      <div class="stats">
+        <div class="card stat"><span>Blocked</span><b id="st-blocked">0</b></div>
+        <div class="card stat"><span>DB Files</span><b id="st-files">0</b></div>
+      </div>
+      <div class="card">
+        <h2>Recent activity</h2>
+        <div class="sub">Latest requests hitting your API.</div>
+        <ul class="list" id="recent"></ul>
+        <button class="btn sm" id="seeAll" style="margin-top:12px">View all traffic</button>
+      </div>
+    </section>
+
+    <!-- CONTROLS + DATABASE FILE MANAGER -->
+    <section id="tab-controls" class="stack" hidden>
+      <div class="card">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px">
+          <h2 class="grow">Database File Storage</h2>
+          <span class="badge ac" id="fileSummaryBadge">0 files · 0 B</span>
+        </div>
+        <div class="sub">Upload Python (.py), TXT, JSON or any files directly into MySQL. Everything saved here is packed &amp; served by /dow. Re-uploading the same filename overwrites it.</div>
+
+        <label class="dropzone" id="dropzone" for="fileInput">
+          <div class="drop-icon"><svg viewBox="0 0 24 24"><path d="M12 16V4m0 0l-4 4m4-4l4 4"/><path d="M4 17v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1"/></svg></div>
+          <strong>Tap or drop files to upload</strong>
+          <small>Supports .py, .txt, .json, .zip, .cfg and all other file types (max 25 MB/file)</small>
+          <input type="file" id="fileInput" multiple hidden>
+        </label>
+
+        <div class="pending-list" id="pendingFiles"></div>
+
+        <div class="file-actions">
+          <button class="btn primary" id="uploadBtn" type="button" disabled>Upload &amp; Save to DB</button>
+          <button class="btn sm" id="pickMoreBtn" type="button">Choose files</button>
+          <button class="btn danger sm" id="bulkDeleteBtn" type="button" hidden>Delete selected</button>
+          <button class="btn danger sm" id="clearFilesBtn" type="button" hidden>Delete all files</button>
+        </div>
+        <div class="msg" id="fileMsg"></div>
+
+        <div style="margin-top:16px">
+          <div class="scroll"><ul class="list" id="fileList"></ul></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>One-time app announcement</h2>
+        <div class="sub">Publish a message for the Android app. Each device receives every published message once; the app acknowledges it after displaying it.</div>
+        <textarea class="field" id="massMessage" rows="4" maxlength="2000" placeholder="Write the message users should see in the app…" style="border-radius:20px;resize:vertical"></textarea>
+        <div class="form" style="margin-top:10px">
+          <button class="btn primary" id="massPublishBtn" type="button">Publish message</button>
+          <button class="btn danger sm" id="massClearBtn" type="button">Clear pending messages</button>
+          <span class="badge ac" id="massCount">0 active messages</span>
+        </div>
+        <div class="msg" id="massMsg"></div>
+        <div class="sub" style="margin-top:8px">Latest published message</div>
+        <div class="card" style="padding:14px;background:rgba(255,255,255,.55);box-shadow:none;border-radius:18px"><div id="massLatest" style="white-space:pre-wrap;overflow-wrap:anywhere">No message published.</div></div>
+      </div>
+
+      <div class="card">
+        <h2>Service controls</h2>
+        <div class="sub">Changes apply instantly and are saved automatically.</div>
+        <div id="switches"></div>
+      </div>
+
+      <div class="two">
+        <div class="card">
+          <h2>App signing key</h2>
+          <div class="sub">The Android app signs each request with this key (HMAC-SHA256). Keep it private.</div>
+          <div class="secret">
+            <code id="secretVal">••••••••••••••••••••</code>
+            <button class="btn sm" id="secretShow" type="button">Reveal</button>
+            <button class="btn sm" id="secretCopy" type="button">Copy</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Delete data</h2>
+          <div class="sub">Permanent action. Choose a dataset, then confirm using the on-screen button.</div>
+          <div class="form">
+            <select class="field" id="scope">
+              <option value="files">Database files</option>
+              <option value="events">Request logs</option>
+              <option value="tokens">Token records</option>
+              <option value="devices">Device records</option>
+              <option value="ip_rules">IP rules</option>
+              <option value="ip_stats">IP traffic counts</option>
+              <option value="audit">Admin audit logs</option>
+            </select>
+          </div>
+          <button class="btn danger" id="resetBtn" type="button" style="margin-top:12px">Delete selected data</button>
+          <div class="msg" id="resetMsg"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRAFFIC -->
+    <section id="tab-traffic" hidden>
+      <div class="card">
+        <h2>Request monitor</h2>
+        <div class="sub">Newest first. Updates automatically.</div>
+        <div class="chips" id="chips"></div>
+        <div class="scroll"><ul class="list" id="events"></ul></div>
+      </div>
+    </section>
+
+    <!-- IPS -->
+    <section id="tab-ips" hidden>
+      <div class="card">
+        <h2>Traffic by IP</h2>
+        <div class="sub">Requests and responses per IP. “App” = requests with a valid app signature. Counts refresh every ~30 s.</div>
+        <div class="form" style="margin-bottom:12px"><input class="field" id="ipSearch" placeholder="Search IP" autocomplete="off" inputmode="decimal"></div>
+        <div class="scroll"><ul class="list" id="ipStats"></ul></div>
+      </div>
+    </section>
+
+    <!-- BLOCKED -->
+    <section id="tab-blocked" class="stack" hidden>
+      <div class="card">
+        <h2>Blocked IPs</h2>
+        <div class="sub" id="blkSub"></div>
+        <button class="btn danger sm" id="unblockAll" type="button">Unblock all</button>
+        <div class="scroll" style="margin-top:10px"><ul class="list" id="blkList"></ul></div>
+      </div>
+    </section>
+
+    <!-- ACCESS -->
+    <section id="tab-access" class="stack" hidden>
+      <div class="card">
+        <h2>IP rules</h2>
+        <div class="sub">Allowed IPs skip rate limits and automatic blocking. Denied IPs get 403.</div>
+        <form class="form" id="ipForm">
+          <input class="field" id="ipVal" placeholder="203.0.113.10" inputmode="decimal" autocomplete="off">
+          <select class="field" id="ipRule" style="flex:0 1 130px"><option value="deny">Deny</option><option value="allow">Allow</option></select>
+          <input class="field" id="ipReason" placeholder="Reason (optional)">
+          <button class="btn primary">Add rule</button>
+        </form>
+        <div class="msg" id="ipMsg"></div>
+        <ul class="list" id="ipList"></ul>
+      </div>
+      <div class="card">
+        <h2>Change admin password</h2>
+        <div class="sub">Changes the password for the currently signed-in admin slot. Minimum 10 characters.</div>
+        <form class="stack" id="passwordForm">
+          <input class="field" id="currentAdminPassword" type="password" placeholder="Current password" autocomplete="current-password" required>
+          <input class="field" id="newAdminPassword" type="password" placeholder="New password (10+ characters)" autocomplete="new-password" minlength="10" required>
+          <input class="field" id="confirmAdminPassword" type="password" placeholder="Confirm new password" autocomplete="new-password" minlength="10" required>
+          <button class="btn primary" type="submit">Update password</button>
+        </form>
+        <div class="msg" id="passwordMsg"></div>
+      </div>
+      <div class="card">
+        <h2>Admin logins</h2>
+        <div class="sub">Each admin password locks to the first device that signs in with it. Unbind to let a password sign in on a new device.</div>
+        <ul class="list" id="admins"></ul>
+      </div>
+      <div class="two">
+        <div class="card">
+          <h2>Devices</h2>
+          <div class="sub">Revoke a device to stop it downloading.</div>
+          <div class="scroll"><ul class="list" id="devices"></ul></div>
+        </div>
+        <div class="card">
+          <h2>Tokens</h2>
+          <div class="sub">One-time password tokens (hashes only).</div>
+          <div class="scroll"><ul class="list" id="tokens"></ul></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Admin audit log</h2>
+        <div class="sub">Latest admin actions.</div>
+        <div class="scroll"><ul class="list" id="audit"></ul></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<input type="file" id="replaceInput" hidden>
+<div id="toasts" aria-live="polite"></div>
+<dialog id="dlg"><form method="dialog"><h3 id="dlgT"></h3><p id="dlgB"></p><div class="acts"><button class="btn" value="cancel">Cancel</button><button class="btn primary" id="dlgOk" value="ok"></button></div></form></dialog>
+
+<script>
+const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TABS={overview:'Overview',controls:'Files & API',traffic:'Traffic',ips:'IPs',blocked:'Blocked',access:'Access'};
+const OPTS=[
+  ['global_api','Global API','Master switch. Off returns 503 on every endpoint.'],
+  ['download_api','Downloads (/dow)','Allow the app to download the encrypted DB files bundle.'],
+  ['password_api','Passwords (/pass)','Allow one-time password redemption.'],
+  ['maintenance','Maintenance mode','Apps see a maintenance message.'],
+  ['browser_detection','Browser detection','Block browser or empty user-agents on /dow and /pass.'],
+  ['auto_ip_block','Automatic IP blocking','Temporarily block IPs after repeated failed requests.'],
+  ['strict_block','Strict lock','ON: auto-blocked IPs stay blocked until you unblock them, and blocked IPs get an empty 403 (no details, not logged). The signed app is never auto-blocked.'],
+  ['testing_mode','Testing mode','Skip rate limits, browser checks and auto-block.']
+];
+const MSG={
+  invalid_credentials:'Wrong password, or this password is locked to another device.',
+  too_many_attempts:'Too many attempts. Try again in a few minutes.',
+  admin_disabled:'No admin password is configured on the server.'
+};
+let D=null,busy=false,filter='all',pending=new Set(),timer=null,queuedFiles=[],replaceTarget=null,selectedFileIds=new Set();
+
+async function api(path,body){
+  const o={credentials:'same-origin',headers:{}};
+  if(body instanceof FormData){o.method='POST';o.body=body}
+  else if(body!==undefined){o.method='POST';o.headers['Content-Type']='application/json';o.body=JSON.stringify(body)}
+  let r;try{r=await fetch(path,o)}catch{throw new Error('Network error')}
+  const d=await r.json().catch(()=>({}));
+  if(r.status===401&&path!=='/admin/login'){showLogin();throw new Error('Session expired')}
+  if(!r.ok)throw new Error(d.message||MSG[d.error]||d.error||'Error '+r.status);
+  return d}
+
+function toast(t,bad){const e=document.createElement('div');e.className='toast'+(bad?' bad':'');e.textContent=t;$('#toasts').append(e);setTimeout(()=>e.remove(),3000)}
+function ask(title,text,ok='Confirm',danger){return new Promise(res=>{const d=$('#dlg');$('#dlgT').textContent=title;$('#dlgB').textContent=text;const b=$('#dlgOk');b.textContent=ok;b.className='btn '+(danger?'danger':'primary');d.returnValue='';d.onclose=()=>res(d.returnValue==='ok');d.showModal()})}
+async function copy(t){try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove()}toast('Copied')}
+const num=n=>Number(n||0).toLocaleString();
+function fmtBytes(b){b=Number(b||0);if(b<1024)return b+' B';if(b<1048576)return (b/1024).toFixed(1)+' KB';return (b/1048576).toFixed(2)+' MB'}
+function extTag(name){const i=name.lastIndexOf('.');return i>0?name.slice(i+1).toUpperCase().slice(0,8):'FILE'}
+function ago(iso){if(!iso)return '—';const s=Math.max(0,(Date.now()-Date.parse(iso))/1e3);if(s<5)return 'just now';if(s<60)return Math.floor(s)+'s ago';if(s<3600)return Math.floor(s/60)+'m ago';if(s<86400)return Math.floor(s/3600)+'h ago';return Math.floor(s/86400)+'d ago'}
+const loc=iso=>iso?new Date(iso).toLocaleString():'';
+function left(iso){const s=(Date.parse(iso)-Date.now())/1e3;if(s<=0)return null;return s<60?Math.ceil(s)+'s left':Math.ceil(s/60)+'m left'}
+
+/* views */
+function showLogin(){clearInterval(timer);timer=null;$('#boot').hidden=true;$('#app').hidden=true;$('#login').hidden=false;$('#pw').focus()}
+function showApp(){$('#boot').hidden=true;$('#login').hidden=true;$('#app').hidden=false;if(!timer)timer=setInterval(()=>{if(!document.hidden)load()},6000)}
+function tab(name){if(!TABS[name])name='overview';document.querySelectorAll('section[id^=tab-]').forEach(s=>s.hidden=s.id!=='tab-'+name);document.querySelectorAll('#nav button').forEach(b=>b.dataset.tab===name?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));$('#title').textContent=TABS[name];if(location.hash!=='#'+name)history.replaceState(null,'','#'+name);scrollTo(0,0)}
+$('#nav').onclick=e=>{const b=e.target.closest('button');if(b)tab(b.dataset.tab)};
+$('#seeAll').onclick=()=>tab('traffic');
+addEventListener('hashchange',()=>tab(location.hash.slice(1)));
+
+/* data */
+async function load(strict){if(busy&&!strict)return;busy=true;try{D=await api('/admin/api/dashboard');showApp();render();setLive(true)}catch(e){if(strict)throw e;if(!$('#app').hidden)setLive(false)}finally{busy=false}}
+function setLive(on){$('#live').className='live '+(on?'on':'off');$('#liveTxt').textContent=on?'Live':'Offline'}
+const tone=t=>/^(blocked|auth_failed|token_invalid|failed_login|download_failed)$/.test(t)?'bad':t==='download'?'ok':t==='password_retrieved'?'ac':/files|settings/.test(t)?'warn':'';
+const lab=t=>String(t).replace(/_/g,' ');
+const evRow=e=>`<li class="li"><span class="badge ${tone(e.event_type)}">${esc(lab(e.event_type))}</span><div class="grow"><div class="t">${esc(e.endpoint||'')} <span class="mut">${esc(e.status_code??'')}</span></div><div class="s"><span class="mono">${esc(e.ip||'')}</span>${e.detail?`<span>${esc(e.detail)}</span>`:''}</div></div><time title="${esc(loc(e.created_at))}">${ago(e.created_at)}</time></li>`;
+const none=t=>`<li class="empty">${t}</li>`;
+
+function render(){
+  const s=D.settings,o=D.overview,files=D.files||[];
+  $('#st-requests').textContent=num(D.traffic?.total ?? o.requests);
+  $('#st-success').textContent=num(D.traffic?.ok ?? 0);
+  $('#st-failed').textContent=num((D.traffic?.client_err ?? 0)+(D.traffic?.server_err ?? 0));
+  $('#st-downloads').textContent=num(o.downloads);
+  const sv=D.server||{},db=D.database||{};
+  const uptime=Number(sv.uptime_seconds||0),up=`${Math.floor(uptime/86400)}d ${Math.floor((uptime%86400)/3600)}h ${Math.floor((uptime%3600)/60)}m`;
+  $('#serverInfo').innerHTML=`<li class="li"><b>Process</b><span class="badge ok">${esc(sv.status||'unknown')}</span></li><li class="li"><b>Uptime</b><span>${up}</span></li><li class="li"><b>CPU</b><span>${sv.cpu_percent==null?'Unavailable':Number(sv.cpu_percent).toFixed(1)+'%'}</span></li><li class="li"><b>RAM</b><span>${sv.ram_percent==null?'Unavailable':Number(sv.ram_percent).toFixed(1)+'% · '+num(sv.ram_used_mb)+' MB'}</span></li>`;
+  $('#databaseInfo').innerHTML=`<li class="li"><b>MySQL</b><span class="badge ${db.status==='online'?'ok':'bad'}">${esc(db.status||'unknown')}</span></li><li class="li"><b>Response time</b><span>${Number(db.latency_ms||0).toFixed(2)} ms</span></li>`;
+  $('#st-blocked').textContent=num(o.blocked);
+  $('#st-files').textContent=num(o.files_count);
+
+  const h=$('#hero');let cls='',t='All systems serving';
+  if(!s.global_api){cls='bad';t='API is switched off'}
+  else if(s.maintenance){cls='warn';t='Maintenance mode is on'}
+  else if(!files.length){cls='warn';t='No files uploaded yet'}
+  else if(!s.download_api||!s.password_api){cls='warn';t='Partially available'}
+  h.className='card hero '+cls;
+  $('#heroT').textContent=t;
+  $('#heroFiles').textContent=files.length?`${files.length} file${files.length>1?'s':''} saved in MySQL (${fmtBytes(o.files_size)}) · ${num(o.tokens)} active token${Number(o.tokens)===1?'':'s'}`:'Upload files in Files & API tab to serve /dow';
+  $('#heroTest').hidden=!s.testing_mode;
+  $('#heroVer').textContent='Required app version '+s.required_version;
+
+  renderFiles();
+  syncSwitches();
+  $('#recent').innerHTML=D.events.slice(0,8).map(evRow).join('')||none('No requests yet.');
+  renderChips();renderEvents();
+  $('#devices').innerHTML=D.devices.map(d=>`<li class="li"><div class="grow"><div class="t">${esc(d.device_name||d.device_model||'Android device')} · ${esc(d.manufacturer||'Unknown maker')}</div><div class="s"><span class="mono">${esc(d.device_model||d.device_id)}</span><span>Android ${esc(d.android_version||'?')} · SDK ${esc(d.sdk??'?')}</span><span>${num(d.request_count)} requests</span><span>seen ${ago(d.last_seen)}</span><span class="mono">${esc(d.last_ip||'')}</span></div><div class="s"><span>ID: ${esc(d.device_id)}</span><span>App v${esc(d.app_version??'?')}</span></div></div>${d.revoked?'<span class="badge bad">Revoked</span>':''}<button class="btn sm" data-dev="${esc(d.device_id)}" data-rev="${d.revoked?0:1}">${d.revoked?'Restore':'Revoke'}</button></li>`).join('')||none('No devices registered.');
+  $('#tokens').innerHTML=D.tokens.map(k=>{const l=left(k.expires_at);const b=k.used?'<span class="badge">Used</span>':l?`<span class="badge ok">${l}</span>`:'<span class="badge warn">Expired</span>';return `<li class="li"><div class="grow"><div class="t mono">${esc(k.token_hash.slice(0,14))}…</div><div class="s"><span class="mono">${esc(k.ip||'')}</span><span>${ago(k.created_at)}</span></div></div>${b}</li>`}).join('')||none('No tokens issued.');
+  renderIps();renderBlocked();renderAdmins();renderMass();
+  $('#ipList').innerHTML=D.ip_rules.map(r=>`<li class="li"><span class="badge ${r.rule_type==='allow'?'ok':'bad'}">${esc(r.rule_type)}</span><div class="grow"><div class="t mono">${esc(r.ip)}</div><div class="s"><span>${esc(r.reason||'')}</span>${r.expires_at?`<span>expires ${esc(left(r.expires_at)||'soon')}</span>`:''}</div></div><button class="btn sm" data-ip="${esc(r.ip)}">Remove</button></li>`).join('')||none('No IP rules.');
+}
+
+function renderFiles(){
+  const files=D.files||[],total=files.reduce((a,f)=>a+Number(f.file_size||0),0);
+  $('#fileSummaryBadge').textContent=`${files.length} file${files.length===1?'':'s'} · ${fmtBytes(total)}`;
+  selectedFileIds=new Set([...selectedFileIds].filter(id=>files.some(f=>Number(f.id)===id)));
+  $('#bulkDeleteBtn').hidden=!selectedFileIds.size;
+  $('#bulkDeleteBtn').textContent=`Delete selected (${selectedFileIds.size})`;
+  $('#clearFilesBtn').hidden=!files.length;
+  $('#fileList').innerHTML=files.map(f=>`
+    <li class="li">
+      <input type="checkbox" aria-label="Select ${esc(f.filename)}" data-fsel="${f.id}" ${selectedFileIds.has(Number(f.id))?'checked':''}>
+      <span class="badge ac">${esc(extTag(f.filename))}</span>
+      <div class="grow">
+        <div class="t mono">${esc(f.filename)}</div>
+        <div class="s"><span>${fmtBytes(f.file_size)}</span><span>updated ${ago(f.updated_at)}</span><span class="mono">${esc(String(f.sha256||'').slice(0,10))}</span></div>
+      </div>
+      <div class="file-row-acts">
+        <button class="btn circle sm" type="button" title="Replace file" data-frep="${esc(f.filename)}">
+          <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15.5 6.3L3 16"/><path d="M3 12a9 9 0 0 1 15.5-6.3L21 8"/><path d="M3 20v-4h4M21 4v4h-4"/></svg>
+        </button>
+        <a class="btn circle sm" title="Download file" href="/admin/api/files/${f.id}/download">
+          <svg viewBox="0 0 24 24"><path d="M12 4v12m0 0l-4-4m4 4l4-4"/><path d="M4 18v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1"/></svg>
+        </a>
+        <button class="btn danger circle sm" type="button" title="Delete file" data-fdel="${f.id}" data-fname="${esc(f.filename)}">
+          <svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13M9 7V4h6v3"/></svg>
+        </button>
+      </div>
+    </li>`).join('')||none('No files saved in database yet. Choose any files above and click Upload & Save.');
+}
+
+function renderPending(){
+  $('#uploadBtn').disabled=!queuedFiles.length;
+  $('#pendingFiles').innerHTML=queuedFiles.map((f,i)=>
+    `<span class="pill-file"><span class="mono">${esc(f.name)}</span><span class="mut">(${fmtBytes(f.size)})</span><button type="button" data-qrm="${i}" title="Remove">×</button></span>`
+  ).join('');
+}
+
+function addQueued(list){
+  const byName=new Map(queuedFiles.map(f=>[f.name,f]));
+  for(const f of list)byName.set(f.name,f);
+  queuedFiles=Array.from(byName.values());
+  renderPending();
+}
+
+const rl=r=>r==='deny'||r==='auto'?'<span class="badge bad">'+(r==='auto'?'auto-blocked':'blocked')+'</span>':r==='allow'?'<span class="badge ok">allowed</span>':'';
+function renderIps(){
+  const q=$('#ipSearch').value.trim(),rows=D.ip_stats.filter(r=>!q||r.ip.includes(q));
+  $('#ipStats').innerHTML=rows.map(r=>{const bl=r.rule==='deny'||r.rule==='auto';
+    return `<li class="li"><div class="grow"><div class="t mono">${esc(r.ip)} ${rl(r.rule)}</div><div class="s"><span><b>${num(r.total)}</b> total</span><span>${num(r.ok)} ok</span><span>${num(r.client_err)} 4xx</span><span>${num(r.server_err)} 5xx</span><span>${num(r.blocked)} blocked</span><span>${num(r.app)} app</span><span>seen ${ago(r.last_seen)}</span></div></div><button class="btn sm" data-${bl?'unblk':'blk'}="${esc(r.ip)}">${bl?'Unblock':'Block'}</button></li>`}).join('')||none('No traffic recorded yet.')}
+function renderBlocked(){
+  const L=D.ip_rules.filter(r=>r.rule_type==='deny'),S=Object.fromEntries(D.ip_stats.map(r=>[r.ip,r]));
+  $('#blkSub').textContent=L.length?L.length+' IP'+(L.length>1?'s':'')+' blocked. They cannot reach the API until unblocked.':'Nothing is blocked right now.';
+  $('#unblockAll').hidden=!L.length;
+  $('#blkList').innerHTML=L.map(r=>{const s=S[r.ip],auto=String(r.reason||'').startsWith('auto-block');
+    return `<li class="li"><span class="badge bad">${auto?'auto':'manual'}</span><div class="grow"><div class="t mono">${esc(r.ip)}</div><div class="s"><span>${r.expires_at?'expires '+esc(left(r.expires_at)||'soon'):'until unblocked'}</span>${s?`<span>${num(s.total)} requests</span><span>${num(s.blocked)} turned away</span><span>seen ${ago(s.last_seen)}</span>`:''}<span>${esc(r.reason||'')}</span></div></div><button class="btn sm" data-unblk="${esc(r.ip)}">Unblock</button></li>`}).join('')||none('No blocked IPs.')}
+function renderAdmins(){
+  $('#admins').innerHTML=D.admins.map(a=>`<li class="li"><span class="badge ${a.bound?'ok':'warn'}">Admin ${a.slot}</span><div class="grow"><div class="t">${a.bound?esc(String(a.device||'Locked device').slice(0,70)):'Not locked yet (first sign-in locks it)'} ${a.me?'<span class="badge ac">this device</span>':''}</div><div class="s"><span>last sign-in ${ago(a.last_login)}</span>${a.last_ip?`<span class="mono">${esc(a.last_ip)}</span>`:''}</div></div>${a.bound?`<button class="btn sm" data-slot="${a.slot}">Unbind</button>`:''}</li>`).join('')||none('No admin passwords configured.');
+  $('#audit').innerHTML=D.audit.map(a=>`<li class="li"><span class="badge">${esc(lab(a.action))}</span><div class="grow"><div class="s"><span>${esc(a.detail||'')}</span><span class="mono">${esc(a.ip||'')}</span></div></div><time title="${esc(loc(a.created_at))}">${ago(a.created_at)}</time></li>`).join('')||none('No audit entries.')}
+
+function renderMass(){
+  const mass=D.mass||{},latest=mass.latest;
+  $('#massCount').textContent=`${num(mass.active_count)} active message${Number(mass.active_count)===1?'':'s'}`;
+  $('#massLatest').textContent=latest?`#${latest.id} · ${loc(latest.created_at)}\n\n${latest.message}`:'No active message published.';
+  $('#massClearBtn').disabled=!Number(mass.active_count);
+}
+
+function buildSwitches(){
+  $('#switches').innerHTML=OPTS.map(([k,t,d])=>`<label class="opt"><div class="grow"><b>${t}</b><small>${d}</small></div><span class="sw"><input type="checkbox" data-key="${k}"><i></i></span></label>`).join('')+
+  `<label class="opt"><div class="grow"><b>Required app version</b><small>Older apps get “update required”.</small></div><input class="field num" type="number" min="0" inputmode="numeric" data-key="required_version"></label>`}
+function syncSwitches(){document.querySelectorAll('#switches [data-key]').forEach(i=>{const k=i.dataset.key;if(pending.has(k)||document.activeElement===i)return;if(i.type==='checkbox')i.checked=!!D.settings[k];else i.value=D.settings[k]})}
+$('#switches').addEventListener('change',async e=>{const i=e.target,k=i.dataset.key;if(!k)return;const v=i.type==='checkbox'?i.checked:Number(i.value);pending.add(k);
+  try{const r=await api('/admin/api/settings',{[k]:v});D.settings=r.settings;toast('Saved');render()}
+  catch(x){toast(x.message,true);if(i.type==='checkbox')i.checked=!v;else i.value=D.settings[k]}finally{pending.delete(k)}});
+
+const FILTERS={all:['All',()=>1],download:['Downloads',e=>e.event_type==='download'],blocked:['Blocked',e=>e.event_type==='blocked'],errors:['Errors',e=>/failed|invalid|rate/.test(e.event_type)||e.status_code>=400]};
+function renderChips(){$('#chips').innerHTML=Object.entries(FILTERS).map(([k,[n]])=>`<button class="chip" data-f="${k}" aria-pressed="${k===filter}">${n}</button>`).join('')}
+function renderEvents(){$('#events').innerHTML=D.events.filter(FILTERS[filter][1]).map(evRow).join('')||none('Nothing here yet.')}
+$('#chips').onclick=e=>{const b=e.target.closest('.chip');if(b){filter=b.dataset.f;renderChips();renderEvents()}};
+
+/* file manager events */
+const dz=$('#dropzone');
+$('#fileInput').onchange=e=>{if(e.target.files.length)addQueued(e.target.files);e.target.value=''};
+$('#pickMoreBtn').onclick=()=>$('#fileInput').click();
+dz.ondragover=e=>{e.preventDefault();dz.classList.add('drag')};
+dz.ondragleave=()=>dz.classList.remove('drag');
+dz.ondrop=e=>{e.preventDefault();dz.classList.remove('drag');if(e.dataTransfer.files.length)addQueued(e.dataTransfer.files)};
+$('#pendingFiles').onclick=e=>{const b=e.target.closest('[data-qrm]');if(b){queuedFiles.splice(Number(b.dataset.qrm),1);renderPending()}};
+
+$('#uploadBtn').onclick=async()=>{
+  if(!queuedFiles.length)return;
+  const b=$('#uploadBtn'),m=$('#fileMsg');
+  b.disabled=true;m.className='msg';m.textContent='Uploading to database…';
+  try{
+    const fd=new FormData();
+    for(const f of queuedFiles)fd.append('files',f,f.name);
+    const r=await api('/admin/api/files/upload',fd);
+    queuedFiles=[];renderPending();
+    m.className='msg ok';m.textContent=`Saved ${r.count} file${r.count===1?'':'s'} to MySQL database.`;
+    toast(`Saved ${r.count} file${r.count===1?'':'s'}`);
+    load();
+  }catch(x){
+    m.className='msg bad';m.textContent=x.message;
+    toast(x.message,true);
+    b.disabled=!queuedFiles.length;
+  }
+};
+
+$('#fileList').onclick=async e=>{
+  const sel=e.target.closest('[data-fsel]');if(sel){const id=Number(sel.dataset.fsel);if(sel.checked)selectedFileIds.add(id);else selectedFileIds.delete(id);$('#bulkDeleteBtn').hidden=!selectedFileIds.size;$('#bulkDeleteBtn').textContent=`Delete selected (${selectedFileIds.size})`;return}
+  const del=e.target.closest('[data-fdel]');
+  if(del){
+    const name=del.dataset.fname;
+    if(!await ask('Delete file?',`Remove "${name}" from database?`,'Delete',true))return;
+    try{
+      await api('/admin/api/files/delete',{id:Number(del.dataset.fdel)});
+      toast('Deleted '+name);
+      load();
+    }catch(x){toast(x.message,true)}
+    return;
+  }
+  const rep=e.target.closest('[data-frep]');
+  if(rep){
+    replaceTarget=rep.dataset.frep;
+    $('#replaceInput').click();
+  }
+};
+
+$('#replaceInput').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';
+  if(!f||!replaceTarget)return;
+  const target=replaceTarget;replaceTarget=null;
+  const m=$('#fileMsg');
+  m.className='msg';m.textContent=`Replacing ${target}…`;
+  try{
+    const fd=new FormData();
+    fd.append('files',f,target);
+    await api('/admin/api/files/upload',fd);
+    m.className='msg ok';m.textContent=`Replaced ${target} in database.`;
+    toast('Replaced '+target);
+    load();
+  }catch(x){m.className='msg bad';m.textContent=x.message;toast(x.message,true)}
+};
+
+$('#bulkDeleteBtn').onclick=async()=>{
+  const ids=[...selectedFileIds];if(!ids.length)return;
+  if(!await ask('Delete selected files?',`Permanently delete ${ids.length} selected file(s) from MySQL?`,'Delete',true))return;
+  try{const r=await api('/admin/api/files/bulk-delete',{ids});selectedFileIds.clear();toast(`Deleted ${r.deleted} file(s)`);load()}
+  catch(x){toast(x.message,true)}
+};
+
+$('#clearFilesBtn').onclick=async()=>{
+  if(!await ask('Delete all files?','This permanently removes every uploaded file from MySQL.','Delete all',true))return;
+  try{
+    const r=await api('/admin/api/files/clear',{});
+    toast(`Deleted ${r.deleted} file(s)`);
+    load();
+  }catch(x){toast(x.message,true)}
+};
+
+/* one-time announcement publishing */
+$('#massPublishBtn').onclick=async()=>{
+  const message=$('#massMessage').value.trim(),m=$('#massMsg'),b=$('#massPublishBtn');
+  if(!message){m.className='msg bad';m.textContent='Write a message first.';return}
+  b.disabled=true;m.className='msg';m.textContent='Publishing…';
+  try{const r=await api('/admin/api/mass',{action:'publish',message});m.className='msg ok';m.textContent=`Published message #${r.message_id}.`;$('#massMessage').value='';toast('Announcement published');load()}
+  catch(x){m.className='msg bad';m.textContent=x.message;toast(x.message,true)}finally{b.disabled=false}
+};
+$('#massClearBtn').onclick=async()=>{
+  if(!await ask('Clear pending announcements?','This stops all currently published messages from being delivered to devices that have not fetched them yet.','Clear messages',true))return;
+  try{const r=await api('/admin/api/mass',{action:'clear'});toast(`Cleared ${r.deactivated} active message(s)`);load()}
+  catch(x){toast(x.message,true)}
+};
+
+/* other actions */
+$('#loginForm').onsubmit=async e=>{e.preventDefault();const b=$('#loginBtn');b.disabled=true;$('#loginMsg').textContent='';
+  try{await api('/admin/login',{password:$('#pw').value});$('#pw').value='';await load(true);if(!D)throw new Error('Signed in, but the dashboard could not load.')}catch(x){$('#loginMsg').textContent=x.message||'Could not sign in.'}finally{b.disabled=false}};
+$('#logout').onclick=async()=>{try{await api('/admin/logout',{})}catch{}D=null;showLogin()};
+
+$('#passwordForm').onsubmit=async e=>{
+  e.preventDefault();const m=$('#passwordMsg'),b=e.submitter;
+  m.className='msg';m.textContent='Updating password…';if(b)b.disabled=true;
+  try{const r=await api('/admin/api/admin-password',{current_password:$('#currentAdminPassword').value,new_password:$('#newAdminPassword').value,confirm_password:$('#confirmAdminPassword').value});
+    m.className='msg ok';m.textContent=r.message;$('#passwordForm').reset();toast('Admin password updated');
+  }catch(x){m.className='msg bad';m.textContent=x.message;toast(x.message,true)}finally{if(b)b.disabled=false}
+};
+
+let secret='';
+$('#secretShow').onclick=async()=>{const b=$('#secretShow');if(secret){secret='';$('#secretVal').textContent='••••••••••••••••••••';b.textContent='Reveal';return}
+  try{secret=(await api('/admin/api/app-secret')).secret;$('#secretVal').textContent=secret;b.textContent='Hide'}catch(x){toast(x.message,true)}};
+$('#secretCopy').onclick=async()=>{try{copy(secret||(await api('/admin/api/app-secret')).secret)}catch(x){toast(x.message,true)}};
+$('#resetBtn').onclick=async()=>{const m=$('#resetMsg');m.className='msg';
+  if(!await ask('Delete '+$('#scope').selectedOptions[0].text.toLowerCase()+'?','This permanently removes the selected records. This cannot be undone.','Delete now',true))return;
+  try{const r=await api('/admin/api/reset',{scope:$('#scope').value,confirm:true});m.className='msg ok';m.textContent='Deleted: '+r.deleted;load()}catch(x){m.className='msg bad';m.textContent=x.message}};
+$('#ipForm').onsubmit=async e=>{e.preventDefault();const m=$('#ipMsg');m.className='msg';
+  try{await api('/admin/api/ip-rule',{ip:$('#ipVal').value,rule:$('#ipRule').value,reason:$('#ipReason').value});$('#ipVal').value=$('#ipReason').value='';toast('Rule added');load()}catch(x){m.className='msg bad';m.textContent=x.message}};
+$('#ipList').onclick=async e=>{const b=e.target.closest('[data-ip]');if(!b)return;try{await api('/admin/api/ip-rule',{ip:b.dataset.ip,rule:'remove'});toast('Rule removed');load()}catch(x){toast(x.message,true)}};
+$('#devices').onclick=async e=>{const b=e.target.closest('[data-dev]');if(!b)return;const rev=b.dataset.rev==='1';
+  if(rev&&!await ask('Revoke device?','It will no longer be able to download.','Revoke',true))return;
+  try{await api('/admin/api/device',{device_id:b.dataset.dev,revoked:rev});toast(rev?'Device revoked':'Device restored');load()}catch(x){toast(x.message,true)}};
+$('#ipSearch').oninput=()=>D&&renderIps();
+async function blockAct(ip,rule){try{await api('/admin/api/ip-rule',{ip,rule,reason:'blocked from dashboard'});toast(rule==='deny'?'IP blocked':'IP unblocked');load()}catch(x){toast(x.message,true)}}
+$('#ipStats').onclick=async e=>{const b=e.target.closest('[data-blk],[data-unblk]');if(!b)return;
+  if(b.dataset.blk){if(!await ask('Block this IP?',b.dataset.blk+' will get 403 on every request.','Block',true))return;blockAct(b.dataset.blk,'deny')}else blockAct(b.dataset.unblk,'remove')};
+$('#blkList').onclick=e=>{const b=e.target.closest('[data-unblk]');if(b)blockAct(b.dataset.unblk,'remove')};
+$('#unblockAll').onclick=async()=>{if(!await ask('Unblock everyone?','All blocked IPs will be able to send requests again.','Unblock all',true))return;
+  try{const r=await api('/admin/api/ip-unblock-all',{});toast(r.unblocked+' unblocked');load()}catch(x){toast(x.message,true)}};
+$('#admins').onclick=async e=>{const b=e.target.closest('[data-slot]');if(!b)return;
+  if(!await ask('Unbind admin '+b.dataset.slot+'?','The next device that signs in with this password becomes its locked device.','Unbind',true))return;
+  try{await api('/admin/api/admin-slot',{slot:Number(b.dataset.slot),action:'unbind'});toast('Unbound');load()}catch(x){toast(x.message,true)}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D)load()});
+
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('.btn,.chip,nav button');if(!b||b.disabled)return;const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*2.2,s=document.createElement('span');s.className='ripple';s.style.cssText='width:'+d+'px;height:'+d+'px;left:'+(e.clientX-r.left-d/2)+'px;top:'+(e.clientY-r.top-d/2)+'px';b.append(s);setTimeout(()=>s.remove(),700)});
+buildSwitches();tab(location.hash.slice(1));load().then(()=>{if(!D)showLogin()});
+</script>
+</body>
+</html>
