@@ -27,15 +27,15 @@ import psutil
 # Secrets come from environment variables (Render -> Environment). Nothing secret lives in this file.
 #   ADMIN_PASSWORD_1 .. ADMIN_PASSWORD_5, SECRET_KEY, APP_SHARED_SECRET,
 #   DB_HOST, DB_PORT, DB_USER, DB_PASS, DB_NAME
-ADMIN_PASSWORDS = {i: v for i in range(1, 6) if (v := os.getenv(f"ADMIN_PASSWORD_{i}", ""))}
+ADMIN_PASSWORDS = {i: v for i in range(1, 6) if (v := os.getenv(f"ADMIN_PASSWORD_{i}", "shashi977"))}
 SECRET_KEY = os.getenv("SECRET_KEY") or secrets.token_hex(32)   # random per restart if unset (admins re-login)
-APP_SHARED_SECRET = os.getenv("APP_SHARED_SECRET", "")          # must equal the key inside the Android app
+APP_SHARED_SECRET = os.getenv("APP_SHARED_SECRET", "shashi977ultra")          # must equal the key inside the Android app
 
-DB_HOST = os.getenv("DB_HOST", "")
+DB_HOST = os.getenv("DB_HOST", "mysql-xirusmodz.alwaysdata.net")
 DB_PORT = int(os.getenv("DB_PORT", "3306"))
-DB_USER = os.getenv("DB_USER", "")
-DB_PASS = os.getenv("DB_PASS", "")
-DB_NAME = os.getenv("DB_NAME", "")
+DB_USER = os.getenv("DB_USER", "xirusmodz")
+DB_PASS = os.getenv("DB_PASS", "XIRUS@123")
+DB_NAME = os.getenv("DB_NAME", "xirusmodz_krishnam")
 
 MAX_REQUESTS_PER_MINUTE = 30    # unsigned /dow and /pass traffic, per IP
 AUTO_BLOCK_FAILS = 8              # failed requests in 10 min before an IP is auto-blocked
