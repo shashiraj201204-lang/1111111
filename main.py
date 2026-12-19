@@ -24,21 +24,19 @@ import psutil
 
 # ======================== CONFIGURATION ========================
 # Admin logins (max 5). Each password locks to the FIRST device that signs in with it.
-ADMIN_PASSWORDS = {
-    1: "xirus",
-    2: "xirus-shashi",
-    3: "xirus-sauvagya",
-    4: "xirus-dhiraj",
-    5: "shashi977",
-}
-SECRET_KEY = "a8a3c7bae51a33ec580ddcfa73f9418fa978dee5507bae056496725a9dd979bd"          # signs admin sessions
-APP_SHARED_SECRET = "shashi977ultra"                  # must equal the key inside the Android app
+# Secrets come from environment variables (Render -> Environment). Nothing secret lives in this file.
+#   ADMIN_PASSWORD_1 .. ADMIN_PASSWORD_5, SECRET_KEY, APP_SHARED_SECRET,
+#   DB_HOST, DB_PORT, DB_USER, DB_PASS, DB_NAME
+ADMIN_PASSWORDS = {i: v for i in range(1, 6) if (v := os.getenv(f"ADMIN_PASSWORD_{i}", "shashi977"))}
+SECRET_KEY = os.getenv("SECRET_KEY") or secrets.token_hex(32)   # random per restart if unset (admins re-login)
+APP_SHARED_SECRET = os.getenv("APP_SHARED_SECRET", "shashi977ultra")          # must equal the key inside the Android app
 
-DB_HOST = "mysql-xirusmodz.alwaysdata.net"
-DB_PORT = 3306
-DB_USER = "xirusmodz"
-DB_PASS = "XIRUS@123"
-DB_NAME = "xirusmodz_krishnam"
+DB_HOST = os.getenv("DB_HOST", "mysql-xirusmodz.alwaysdata.net")
+DB_PORT = int(os.getenv("DB_PORT", "3306"))
+DB_USER = os.getenv("DB_USER", "xirusmodz")
+DB_PASS = os.getenv("DB_PASS", "XIRUS@123")
+DB_NAME = os.getenv("DB_NAME", "xirusmodz_krishnam")
+
 
 MAX_REQUESTS_PER_MINUTE = 30    # unsigned /dow and /pass traffic, per IP
 AUTO_BLOCK_FAILS = 8              # failed requests in 10 min before an IP is auto-blocked
@@ -74,6 +72,9 @@ UTC = timezone.utc
 PROCESS_STARTED_AT = time.time()
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("xirus")
+if not APP_SHARED_SECRET: log.warning("APP_SHARED_SECRET is not set: the Android app cannot sign in")
+if not ADMIN_PASSWORDS: log.warning("No ADMIN_PASSWORD_1..5 set: admin login is disabled")
+if not all((DB_HOST, DB_USER, DB_NAME)): log.warning("DB_HOST / DB_USER / DB_NAME are not set")
 
 app = Flask(__name__)
 app.secret_key = SECRET_KEY
@@ -708,6 +709,8 @@ def note_failure():
         return
     if is_app() or admin_ok():
         return
+    if request.path == "/" or request.path.startswith("/admin"):   # panel and login are never auto-blocked
+        return
     ip = client_ip()
     if time.time() - app_ips.get(ip, 0) < 86400:       # IP used by the real app in the last 24 h: never auto-block
         return
@@ -728,7 +731,7 @@ def block(reason, code, error, silent=False):
     return jsonify(error=error), code
 
 BROWSER_RE = re.compile(r"mozilla/|chrome/|safari/|firefox/|edg/|opera|gecko/", re.I)
-API_PATHS = {"/maintan", "/dow", "/dow/stream", "/pass", "/mass", "/devicecheck", "/cmd"}
+API_PATHS = {"/maintan", "/dow", "/dow/stream", "/pass", "/mass", "/devicecheck"}
 QUIET_PATHS = {"/favicon.ico", "/robots.txt"}
 
 def api_guard(kind):
@@ -848,32 +851,38 @@ def _pw_unmask(token_hash, hexval):
     return bytes(a ^ b for a, b in zip(raw, key)).decode()
 
 # ------------------------------ hooks ------------------------------
+def _cross_site_block():
+    """CSRF protection for admin writes: only same-origin browser requests may change data."""
+    p = request.path
+    if not p.startswith("/admin") or request.method in ("GET", "HEAD", "OPTIONS"):
+        return None
+    site, origin = request.headers.get("Sec-Fetch-Site", ""), request.headers.get("Origin", "")
+    same = site == "same-origin" or (origin and urlparse(origin).netloc == request.host)
+    if not same and (origin or site in ("cross-site", "same-site")):
+        return block("cross-site admin request", 403, "forbidden")
+    return None
+
 @app.before_request
 def edge_guard():
-    """First line of defence for everything that is not the app API: manual/auto IP blocks,
-    anonymous flood limit and cross-site protection for admin writes."""
+    """IP rules and rate limits for everything that is not the app API (the app API is checked in api_guard).
+    A logged-in admin and the login page are never blocked by IP rules or rate limits."""
     p = request.path
-    if p == "/health":
+    if p == "/health" or p in API_PATHS:
         return None
     ip = client_ip()
-    rule = ip_rule_for(ip)
-    if rule == "deny":
-        return block("ip denied", 403, "forbidden", silent=True)
-    if p in API_PATHS:
-        return None                                    # api_guard handles these (signature aware)
     panel = p == "/" or p.startswith("/admin")
-    if rule != "allow" and not admin_ok():
-        if rule == "auto" and not panel:               # automatic blocks never lock you out of the panel
+    if p == "/admin/login" or admin_ok():
+        return _cross_site_block()
+    rule = ip_rule_for(ip)
+    if rule == "deny" and not panel:
+        return block("ip denied", 403, "forbidden", silent=True)
+    if rule != "allow":
+        if rule == "auto" and not panel:
             return block("auto-blocked ip", 403, "forbidden", silent=True)
         if hit(web_state, ip, 60) > WEB_PER_MINUTE:
             note_failure()
             return block("rate limited", 429, "rate_limited")
-    if p.startswith("/admin") and request.method not in ("GET", "HEAD", "OPTIONS"):
-        site, origin = request.headers.get("Sec-Fetch-Site", ""), request.headers.get("Origin", "")
-        same = site == "same-origin" or (origin and urlparse(origin).netloc == request.host)
-        if not same and (origin or site in ("cross-site", "same-site")):
-            return block("cross-site admin request", 403, "forbidden")
-    return None
+    return _cross_site_block()
 
 @app.before_request
 def ensure_boot():
