@@ -505,7 +505,7 @@ dialog .acts{display:flex;gap:10px;justify-content:flex-end}
         <label class="dropzone" id="dropzone" for="fileInput">
           <div class="drop-icon"><svg viewBox="0 0 24 24"><path d="M12 16V4m0 0l-4 4m4-4l4 4"/><path d="M4 17v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1"/></svg></div>
           <strong>Tap or drop files to upload</strong>
-          <small>Supports .py, .txt, .json, .zip, .cfg and all other file types (max 25 MB/file)</small>
+          <small>All file types · ZIP auto-extract · rename before upload · max 25 MB/file</small>
           <input type="file" id="fileInput" multiple hidden>
         </label>
 
@@ -688,6 +688,12 @@ dialog .acts{display:flex;gap:10px;justify-content:flex-end}
         <div class="sub">Latest admin actions.</div>
         <div class="scroll"><ul class="list" id="audit"></ul></div>
       </div>
+      <div class="card">
+        <h2>Region &amp; request log detection</h2>
+        <div class="sub">Country/region code detection only works when your hosting proxy overwrites a trusted country header (Cloudflare CF-IPCountry or Vercel X-Vercel-IP-Country). It cannot determine an exact city or GPS position. Upload failures are also written to the Traffic logs with the reason.</div>
+        <div id="regionSettings"></div>
+        <div class="msg" id="regionInfo">If the proxy does not provide a trusted country header, the log displays unknown. Upload limits: 50 MB per request, 25 MB per file, 150 MB total extracted content.</div>
+      </div>
     </section>
   </div>
 </div>
@@ -707,7 +713,9 @@ const OPTS=[
   ['browser_detection','Browser detection','Block browser or empty user-agents on /dow and /pass.'],
   ['auto_ip_block','Automatic IP blocking','Temporarily block IPs after repeated failed requests.'],
   ['strict_block','Strict lock','ON: auto-blocked IPs stay blocked until you unblock them, and blocked IPs get an empty 403 (no details, not logged). The signed app is never auto-blocked.'],
-  ['testing_mode','Testing mode','Skip rate limits, browser checks and auto-block.']
+  ['testing_mode','Testing mode','Skip rate limits, browser checks and auto-block.'],
+  ['region_detection','Exact region detection','Read trusted hosting country headers (for example CF-IPCountry); otherwise show unknown.'],
+  ['log_detection','Request log detection','Add detected region code to request/event log details.']
 ];
 const MSG={
   invalid_credentials:'Wrong password, or this password is locked to another device.',
@@ -807,6 +815,7 @@ function renderFiles(){
         <div class="s"><span>${fmtBytes(f.file_size)}</span><span>updated ${ago(f.updated_at)}</span><span class="mono">${esc(String(f.sha256||'').slice(0,10))}</span></div>
       </div>
       <div class="file-row-acts">
+        <button class="btn circle sm" type="button" title="Rename file" data-frename="${f.id}" data-fname="${esc(f.filename)}">R</button>
         <button class="btn circle sm" type="button" title="Replace file" data-frep="${esc(f.filename)}">
           <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15.5 6.3L3 16"/><path d="M3 12a9 9 0 0 1 15.5-6.3L21 8"/><path d="M3 20v-4h4M21 4v4h-4"/></svg>
         </button>
@@ -823,7 +832,7 @@ function renderFiles(){
 function renderPending(){
   $('#uploadBtn').disabled=!queuedFiles.length;
   $('#pendingFiles').innerHTML=queuedFiles.map((f,i)=>
-    `<span class="pill-file"><span class="mono">${esc(f.name)}</span><span class="mut">(${fmtBytes(f.size)})</span><button type="button" data-qrm="${i}" title="Remove">×</button></span>`
+    `<span class="pill-file"><input aria-label="Upload filename" data-qname="${i}" value="${esc(f.uploadName||f.name)}" style="width:min(42vw,190px);min-width:90px;border:0;background:transparent;font:inherit;font-size:12px"><span class="mut">(${fmtBytes(f.size)})</span><button type="button" data-qrm="${i}" title="Remove">×</button></span>`
   ).join('');
 }
 
@@ -857,10 +866,12 @@ function renderMass(){
 }
 
 function buildSwitches(){
-  $('#switches').innerHTML=OPTS.map(([k,t,d])=>`<label class="opt"><div class="grow"><b>${t}</b><small>${d}</small></div><span class="sw"><input type="checkbox" data-key="${k}"><i></i></span></label>`).join('')+
-  `<label class="opt"><div class="grow"><b>Required app version</b><small>Older apps get “update required”.</small></div><input class="field num" type="number" min="0" inputmode="numeric" data-key="required_version"></label>`}
-function syncSwitches(){document.querySelectorAll('#switches [data-key]').forEach(i=>{const k=i.dataset.key;if(pending.has(k)||document.activeElement===i)return;if(i.type==='checkbox')i.checked=!!D.settings[k];else i.value=D.settings[k]})}
-$('#switches').addEventListener('change',async e=>{const i=e.target,k=i.dataset.key;if(!k)return;const v=i.type==='checkbox'?i.checked:Number(i.value);pending.add(k);
+  $('#switches').innerHTML=OPTS.filter(x=>!['region_detection','log_detection'].includes(x[0])).map(([k,t,d])=>`<label class="opt"><div class="grow"><b>${t}</b><small>${d}</small></div><span class="sw"><input type="checkbox" data-key="${k}"><i></i></span></label>`).join('')+
+  `<label class="opt"><div class="grow"><b>Required app version</b><small>Older apps get “update required”.</small></div><input class="field num" type="number" min="0" inputmode="numeric" data-key="required_version"></label>`;
+  $('#regionSettings').innerHTML=OPTS.filter(x=>['region_detection','log_detection'].includes(x[0])).map(([k,t,d])=>`<label class="opt"><div class="grow"><b>${t}</b><small>${d}</small></div><span class="sw"><input type="checkbox" data-key="${k}"><i></i></span></label>`).join('');
+}
+function syncSwitches(){document.querySelectorAll('#switches [data-key],#regionSettings [data-key]').forEach(i=>{const k=i.dataset.key;if(pending.has(k)||document.activeElement===i)return;if(i.type==='checkbox')i.checked=!!D.settings[k];else i.value=D.settings[k]})}
+document.querySelector('#tab-controls').addEventListener('change',async e=>{const i=e.target,k=i.dataset.key;if(!k)return;const v=i.type==='checkbox'?i.checked:Number(i.value);pending.add(k);
   try{const r=await api('/admin/api/settings',{[k]:v});D.settings=r.settings;toast('Saved');render()}
   catch(x){toast(x.message,true);if(i.type==='checkbox')i.checked=!v;else i.value=D.settings[k]}finally{pending.delete(k)}});
 
@@ -877,6 +888,7 @@ dz.ondragover=e=>{e.preventDefault();dz.classList.add('drag')};
 dz.ondragleave=()=>dz.classList.remove('drag');
 dz.ondrop=e=>{e.preventDefault();dz.classList.remove('drag');if(e.dataTransfer.files.length)addQueued(e.dataTransfer.files)};
 $('#pendingFiles').onclick=e=>{const b=e.target.closest('[data-qrm]');if(b){queuedFiles.splice(Number(b.dataset.qrm),1);renderPending()}};
+$('#pendingFiles').onchange=e=>{const i=e.target.dataset.qname;if(i!==undefined&&queuedFiles[Number(i)])queuedFiles[Number(i)].uploadName=e.target.value.trim()};
 
 $('#uploadBtn').onclick=async()=>{
   if(!queuedFiles.length)return;
@@ -884,10 +896,10 @@ $('#uploadBtn').onclick=async()=>{
   b.disabled=true;m.className='msg';m.textContent='Uploading to database…';
   try{
     const fd=new FormData();
-    for(const f of queuedFiles)fd.append('files',f,f.name);
+    for(const f of queuedFiles){const name=(f.uploadName||f.name).trim();if(!name)throw new Error('Filename cannot be empty');fd.append('files',f,name);}
     const r=await api('/admin/api/files/upload',fd);
     queuedFiles=[];renderPending();
-    m.className='msg ok';m.textContent=`Saved ${r.count} file${r.count===1?'':'s'} to MySQL database.`;
+    m.className='msg ok';m.textContent=`Saved ${r.count} file(s) · auto-extracted ${r.extracted_count||0} ZIP file(s) · skipped ${r.skipped?.length||0}.`;
     toast(`Saved ${r.count} file${r.count===1?'':'s'}`);
     load();
   }catch(x){
@@ -908,6 +920,15 @@ $('#fileList').onclick=async e=>{
       toast('Deleted '+name);
       load();
     }catch(x){toast(x.message,true)}
+    return;
+  }
+  const ren=e.target.closest('[data-frename]');
+  if(ren){
+    const current=ren.dataset.fname;
+    const next=prompt('New filename',current);
+    if(next===null||!next.trim()||next.trim()===current)return;
+    try{await api('/admin/api/files/rename',{id:Number(ren.dataset.frename),filename:next.trim()});toast('Renamed to '+next.trim());load()}
+    catch(x){toast(x.message,true)}
     return;
   }
   const rep=e.target.closest('[data-frep]');
