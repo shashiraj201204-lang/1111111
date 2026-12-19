@@ -27,28 +27,28 @@ import psutil
 # Secrets come from environment variables (Render -> Environment). Nothing secret lives in this file.
 #   ADMIN_PASSWORD_1 .. ADMIN_PASSWORD_5, SECRET_KEY, APP_SHARED_SECRET,
 #   DB_HOST, DB_PORT, DB_USER, DB_PASS, DB_NAME
-ADMIN_PASSWORDS = {i: v for i in range(1, 6) if (v := os.getenv(f"ADMIN_PASSWORD_{i}", "shashi977"))}
+ADMIN_PASSWORDS = {i: v for i in range(1, 6) if (v := os.getenv(f"ADMIN_PASSWORD_{i}", ""))}
 SECRET_KEY = os.getenv("SECRET_KEY") or secrets.token_hex(32)   # random per restart if unset (admins re-login)
-APP_SHARED_SECRET = os.getenv("APP_SHARED_SECRET", "shashi977ultra")          # must equal the key inside the Android app
+APP_SHARED_SECRET = os.getenv("APP_SHARED_SECRET", "")          # must equal the key inside the Android app
 
-DB_HOST = os.getenv("DB_HOST", "mysql-xirusmodz.alwaysdata.net")
+DB_HOST = os.getenv("DB_HOST", "")
 DB_PORT = int(os.getenv("DB_PORT", "3306"))
-DB_USER = os.getenv("DB_USER", "xirusmodz")
-DB_PASS = os.getenv("DB_PASS", "XIRUS@123")
-DB_NAME = os.getenv("DB_NAME", "xirusmodz_krishnam")
-
+DB_USER = os.getenv("DB_USER", "")
+DB_PASS = os.getenv("DB_PASS", "")
+DB_NAME = os.getenv("DB_NAME", "")
 
 MAX_REQUESTS_PER_MINUTE = 30    # unsigned /dow and /pass traffic, per IP
 AUTO_BLOCK_FAILS = 8              # failed requests in 10 min before an IP is auto-blocked
 AUTO_BLOCK_SECONDS = 1800         # auto-block length (Strict lock makes it permanent)
 TOKEN_TTL_SECONDS = 300
 RESET_ADMIN_PASSWORDS = False     # emergency: True + restart resets all admin passwords to the ones above, then set back to False
-RESET_IP_BLOCKS = True           # emergency: True + restart deletes every IP block/rule, then set back to False
+RESET_IP_BLOCKS = False           # emergency: True + restart deletes every IP block/rule, then set back to False
 RESET_ADMIN_LOCKS = False         # emergency: True + restart clears all admin device locks, then set back to False
 # ===============================================================
 
 # internal constants
 APP_VERSION = 1
+BUILD_TAG = "2026-12-19-r4-env-secrets-admin-exempt"   # shown on /health: confirms which code Render is running
 HOST = "0.0.0.0"
 PORT = int(os.getenv("PORT", "10000"))               # set by the hosting platform
 ON_RENDER = bool(os.getenv("RENDER"))                # set by Render
@@ -1027,7 +1027,7 @@ def health():
         ram_percent = round(float(memory.percent), 1)
     except Exception:
         cpu_percent = ram_percent = None
-    return jsonify(status="online", service="XIRUS", version=APP_VERSION,
+    return jsonify(status="online", service="XIRUS", version=APP_VERSION, build=BUILD_TAG,
                    uptime_seconds=int(time.time() - PROCESS_STARTED_AT),
                    cpu_percent=cpu_percent, ram_percent=ram_percent,
                    database={"status": "online" if db_ok else "offline", "latency_ms": db_latency_ms})
