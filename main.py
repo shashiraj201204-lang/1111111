@@ -45,7 +45,7 @@ AUTO_BLOCK_FAILS = 8              # failed requests in 10 min before an IP is au
 AUTO_BLOCK_SECONDS = 1800         # auto-block length (Strict lock makes it permanent)
 TOKEN_TTL_SECONDS = 300
 RESET_ADMIN_PASSWORDS = False     # emergency: True + restart resets all admin passwords to the ones above, then set back to False
-RESET_IP_BLOCKS = False           # emergency: True + restart deletes every IP block/rule, then set back to False
+RESET_IP_BLOCKS = True           # emergency: True + restart deletes every IP block/rule, then set back to False
 RESET_ADMIN_LOCKS = False         # emergency: True + restart clears all admin device locks, then set back to False
 # ===============================================================
 
