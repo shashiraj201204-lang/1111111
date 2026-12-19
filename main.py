@@ -35,7 +35,7 @@ DB_HOST = os.getenv("DB_HOST", "mysql-xirusmodz.alwaysdata.net")
 DB_PORT = int(os.getenv("DB_PORT", "3306"))
 DB_USER = os.getenv("DB_USER", "xirusmodz")
 DB_PASS = os.getenv("DB_PASS", "XIRUS@123")
-DB_NAME = os.getenv("DB_NAME", "xirusmodz_key")
+DB_NAME = os.getenv("DB_NAME", "xirusmodz_krishnam")
 
 MAX_REQUESTS_PER_MINUTE = 30    # unsigned /dow and /pass traffic, per IP
 AUTO_BLOCK_FAILS = 8              # failed requests in 10 min before an IP is auto-blocked
